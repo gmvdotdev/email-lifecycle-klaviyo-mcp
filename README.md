@@ -1,4 +1,6 @@
 # GMV Email Lifecycle & Klaviyo MCP
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gmvdotdev-email-lifecycle-klaviyo-mcp-0a74ffc9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gmvdotdev-email-lifecycle-klaviyo-mcp-0a74ffc9)
+
 
 [GMV tool page](https://gmv.dev/tools/gmv-email-lifecycle-klaviyo-mcp) · [Source](https://github.com/gmvdotdev/email-lifecycle-klaviyo-mcp) · [MIT](LICENSE)
 
