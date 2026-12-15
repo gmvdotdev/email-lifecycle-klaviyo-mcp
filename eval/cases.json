@@ -1,0 +1,166 @@
+{
+  "suite": "gmv-email-lifecycle-klaviyo-mcp-v1",
+  "description": "Offline retention audit and planning with synthetic campaign and order data.",
+  "cases": [
+    {
+      "id": "dark-logo",
+      "title": "Klaviyo cart reminder with an unlabelled logo",
+      "tool": "audit_klaviyo_html_clip_darkmode",
+      "arguments": {
+        "html": "<meta name=\"color-scheme\" content=\"light dark\"><style>@media (prefers-color-scheme: dark){p{color:#FFFFFF}}</style><img src=\"logo.png\"><p>Hi {{ first_name|default:'friend' }}, your cart is ready 🎁</p>{% unsubscribe %}"
+      },
+      "assertions": [
+        { "path": "readinessScore", "equals": 80 },
+        { "path": "willClipInGmail", "equals": false },
+        { "path": "clipRisk", "equals": "safe" },
+        { "path": "headroomBytes", "equals": 102180 },
+        { "path": "content.missingAlt", "equals": 1 },
+        { "path": "darkMode.pngLogoHazards", "equals": 1 },
+        { "path": "darkMode.darkQuery", "equals": true },
+        { "path": "darkMode.pureColors", "equals": true },
+        { "path": "template.balanced", "equals": true },
+        { "path": "unsubscribe", "equals": true },
+        { "path": "fixes[0].category", "equals": "accessibility" }
+      ]
+    },
+    {
+      "id": "domain-ramp",
+      "title": "Dedicated sending domain just below the guardrails",
+      "tool": "audit_email_deliverability_warmup",
+      "arguments": {
+        "spf": "v=spf1 include:sender.example mx -all",
+        "dkim": "v=DKIM1; k=ed25519; p=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+        "dmarc": "v=DMARC1; p=quarantine; rua=mailto:reports@example.org",
+        "days": 14, "startDaily": 100, "targetDaily": 17000,
+        "spamRateBps": 29, "bounceRateBps": 199
+      },
+      "assertions": [
+        { "path": "dns.spf.directLookups", "equals": 2 },
+        { "path": "dns.spf.pass", "equals": true },
+        { "path": "dns.dkim.keyBits", "equals": 256 },
+        { "path": "dns.dmarc.policy", "equals": "quarantine" },
+        { "path": "dns.dmarc.reporting", "equals": true },
+        { "path": "schedule[0].volume", "equals": 100 },
+        { "path": "schedule[6].volume", "equals": 3700 },
+        { "path": "schedule[13].volume", "equals": 17000 },
+        { "path": "guardrails.spamBelowBps", "equals": 30 },
+        { "path": "guardrails.bounceBelowBps", "equals": 200 },
+        { "path": "pauseRamp", "equals": false }
+      ]
+    },
+    {
+      "id": "vip-winback",
+      "title": "High-value lapsed repeat buyer and a new shopper",
+      "tool": "segment_rfm_churn_cohorts",
+      "arguments": {
+        "csvText": "customer_id,order_date,order_total,channel\r\nA1,2026-01-01,120.01,\"email, cart\"\r\nA1,2026-01-02,79.99,email\r\nB2,2026-04-01,50.00,store",
+        "asOfDate": "2026-04-01"
+      },
+      "assertions": [
+        { "path": "customerCount", "equals": 2 },
+        { "path": "orderCount", "equals": 3 },
+        { "path": "revenueCents", "equals": 25000 },
+        { "path": "churnWindows.atRiskDays", "equals": 60 },
+        { "path": "segments[2].revenueShareBps", "equals": 2000 },
+        { "path": "segments[4].name", "equals": "Cant Lose Them" },
+        { "path": "segments[4].customerCount", "equals": 1 },
+        { "path": "segments[4].rfmCounts.244", "equals": 1 },
+        { "path": "segments[4].revenueCents", "equals": 20000 },
+        { "path": "segments[4].revenueShareBps", "equals": 8000 },
+        { "path": "segments[4].flowTrigger", "minLength": 15 }
+      ]
+    },
+    {
+      "id": "cart-margin",
+      "title": "Cart recovery profit after discount and messaging spend",
+      "tool": "model_lifecycle_flow_revenue",
+      "arguments": {
+        "monthlySessions": 10000, "monthlyGmvCents": 1000000,
+        "flows": [
+          {
+            "name": "abandoned_cart", "triggerRateBps": 1000, "openRateBps": 5000,
+            "clickRateBps": 2000, "conversionRateBps": 1000, "aovCents": 4999,
+            "grossMarginBps": 6000, "discountBps": 1000, "sendCostCents": 1
+          }
+        ]
+      },
+      "assertions": [
+        { "path": "flows[0].monthlyTriggers", "equals": 1000 },
+        { "path": "flows[0].monthlySendCostCents", "equals": 1000 },
+        { "path": "totals.monthlyRevenueCents", "equals": 44991 },
+        { "path": "totals.annualRevenueCents", "equals": 539892 },
+        { "path": "totals.monthlyContributionProfitCents", "equals": 23995 },
+        { "path": "totals.annualContributionProfitCents", "equals": 287940 },
+        { "path": "totals.gmvShareBps", "equals": 450 },
+        { "path": "highestRoiLever.flow", "equals": "abandoned_cart" },
+        { "path": "highestRoiLever.metric", "equals": "conversionRateBps" },
+        { "path": "highestRoiLever.monthlyProfitLiftCents", "equals": 2500 }
+      ]
+    },
+    {
+      "id": "bulk-consent",
+      "title": "One-click opt-out with missing Canadian consent",
+      "tool": "audit_email_compliance_policy",
+      "arguments": {
+        "headers": {
+          "From": "Store <shop@example.org>", "Subject": "The weekly edit",
+          "List-Unsubscribe": "<mailto:out@example.org>, <https://example.org/u/1>",
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+        },
+        "footer": "Unsubscribe | 10 Main Street, Boston, MA 02111",
+        "fromAccurate": true, "subjectAccurate": true, "optOutDays": 2,
+        "euOptIn": true, "caOptIn": false
+      },
+      "assertions": [
+        { "path": "complianceScore", "equals": 89 },
+        { "path": "checks.oneClickUrl", "equals": true },
+        { "path": "checks.oneClickPost", "equals": true },
+        { "path": "jurisdictions.googleYahoo.pass", "equals": true },
+        { "path": "jurisdictions.canSpam.pass", "equals": true },
+        { "path": "jurisdictions.gdpr.pass", "equals": true },
+        { "path": "jurisdictions.casl.pass", "equals": false },
+        { "path": "jurisdictions.casl.blockers", "equals": ["caOptIn"] }
+      ]
+    },
+    {
+      "id": "mobile-preview",
+      "title": "Mobile truncation, hidden padding and a missing fallback",
+      "tool": "lint_subject_preheader_mobile",
+      "arguments": {
+        "subject": "ACT NOW {{ first_name }} your cart is waiting",
+        "preheader": "FREE!!!\u200b\u200c"
+      },
+      "assertions": [
+        { "path": "subject.chars", "equals": 45 },
+        { "path": "subject.clients.iosMail.overBy", "equals": 4 },
+        { "path": "subject.clients.gmailMobile.truncation", "equals": "likely" },
+        { "path": "subject.clients.desktop.safeRemaining", "equals": 15 },
+        { "path": "subject.template.missingFallbacks", "equals": 1 },
+        { "path": "subject.spamTriggers", "equals": ["ACT NOW"] },
+        { "path": "preheader.invisibleCount", "equals": 2 },
+        { "path": "preheader.spamTriggers", "equals": ["FREE!!!"] },
+        { "path": "previewClean", "equals": false }
+      ]
+    },
+    {
+      "id": "unsafe-csv", "tool": "segment_rfm_churn_cohorts",
+      "arguments": { "csvText": "customer_id,order_date,order_total,__proto__\nA,2026-01-02,9.99,x" },
+      "expectError": true,
+      "assertions": [
+        { "path": "error.code", "equals": "UNSAFE_HEADER" },
+        { "path": "error.record", "equals": 1 }
+      ]
+    },
+    {
+      "id": "invalid-period", "tool": "audit_email_deliverability_warmup",
+      "arguments": { "spf": "", "dkim": "", "dmarc": "", "days": 21, "targetDaily": 500 },
+      "expectError": true,
+      "assertions": [{ "path": "error.code", "equals": "INVALID_INPUT" }]
+    },
+    {
+      "id": "empty-html", "tool": "audit_klaviyo_html_clip_darkmode",
+      "arguments": { "html": " " }, "expectError": true,
+      "assertions": [{ "path": "error.code", "equals": "EMPTY_INPUT" }]
+    }
+  ]
+}

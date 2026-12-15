@@ -1,0 +1,52 @@
+{
+  "name": "@gmvdotdev/email-lifecycle-klaviyo-mcp",
+  "version": "1.0.0",
+  "description": "Six offline Klaviyo tools for email HTML, deliverability, RFM churn, lifecycle flow profit, consent and mobile copy.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "gmv-email-lifecycle-klaviyo-mcp": "./bin/email-lifecycle-klaviyo-mcp.mjs"
+  },
+  "main": "./src/server.mjs",
+  "files": [
+    "bin/",
+    "src/",
+    "glama.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/email-lifecycle-klaviyo-mcp.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "for file in bin/*.mjs src/*.mjs src/*/*.mjs; do node --check \"$file\" || exit 1; done"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gmvdotdev/email-lifecycle-klaviyo-mcp.git"
+  },
+  "homepage": "https://gmv.dev/tools/gmv-email-lifecycle-klaviyo-mcp",
+  "bugs": {
+    "url": "https://github.com/gmvdotdev/email-lifecycle-klaviyo-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "ecommerce",
+    "klaviyo",
+    "shopify",
+    "rfm",
+    "email-deliverability",
+    "retention",
+    "offline"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0",
+    "htmlparser2": "^10.1.0"
+  },
+  "mcpName": "dev.gmv/email-lifecycle-klaviyo-mcp"
+}

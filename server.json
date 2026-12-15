@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.gmv/email-lifecycle-klaviyo-mcp",
+  "title": "GMV Email Lifecycle & Klaviyo MCP (Offline)",
+  "description": "Offline Klaviyo email audits, warmup, RFM churn cohorts, flow profit and subject line checks.",
+  "version": "1.0.0",
+  "websiteUrl": "https://gmv.dev/tools/gmv-email-lifecycle-klaviyo-mcp",
+  "repository": {
+    "url": "https://github.com/gmvdotdev/email-lifecycle-klaviyo-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://gmv.dev/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/gmvdotdev/email-lifecycle-klaviyo-mcp:1.0.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

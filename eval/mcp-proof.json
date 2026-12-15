@@ -1,0 +1,739 @@
+{
+  "kind": "mcp-v1",
+  "testedAt": "2026-12-13T16:14:31.058Z",
+  "serverName": "gmv-email-lifecycle-klaviyo-mcp",
+  "serverVersion": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "transport": "stdio",
+  "offlineVerified": true,
+  "dockerNetworkNoneVerified": true,
+  "runnerHost": "GMV QA MCP Harness",
+  "runnerRuntime": "Node.js v24.22.1",
+  "durationMs": 88.99,
+  "toolCount": 6,
+  "tools": [
+    {
+      "name": "audit_klaviyo_html_clip_darkmode",
+      "title": "Audit Klaviyo HTML and dark mode",
+      "description": "Measure exact UTF-8 headroom to 102,400 bytes and check images, dark mode, template syntax and unsubscribe links.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "html",
+          "type": "string",
+          "required": true,
+          "description": "Complete email HTML source up to 2 MiB.",
+          "example": "<meta name=\"color-scheme\" content=\"light dark\"><style>@media (prefers-color-scheme: dark){p{color:#FFFFFF}}</style><img src=\"logo.png\"><p>Hi {{ first_name|default:'friend' }}, your cart is ready 🎁</p>{% unsubscribe %}"
+        }
+      ],
+      "sampleInput": {
+        "html": "<meta name=\"color-scheme\" content=\"light dark\"><style>@media (prefers-color-scheme: dark){p{color:#FFFFFF}}</style><img src=\"logo.png\"><p>Hi {{ first_name|default:'friend' }}, your cart is ready 🎁</p>{% unsubscribe %}"
+      },
+      "sampleOutput": {
+        "readinessScore": 80,
+        "bytes": 220,
+        "willClipInGmail": false,
+        "headroomBytes": 102180,
+        "clipRisk": "safe",
+        "content": {
+          "images": 1,
+          "missingAlt": 1,
+          "textChars": 65,
+          "imagesPer100Chars": 1.5384615384615385,
+          "imageHeavy": false
+        },
+        "darkMode": {
+          "colorScheme": true,
+          "darkQuery": true,
+          "pngLogoHazards": 1,
+          "pureColors": true
+        },
+        "template": {
+          "balanced": true,
+          "errors": 0,
+          "variables": 1,
+          "missingFallbacks": 0
+        },
+        "unsubscribe": true,
+        "fixes": [
+          {
+            "category": "accessibility",
+            "fix": "Add alt attributes. Use empty alt for decorative images.",
+            "penalty": 10
+          },
+          {
+            "category": "darkMode",
+            "fix": "Check PNG logos for transparency and add a contrasting background.",
+            "penalty": 5
+          },
+          {
+            "category": "darkMode",
+            "fix": "Test pure black and white for forced inversion.",
+            "penalty": 5
+          }
+        ]
+      },
+      "sampleTextPreview": "{\"readinessScore\":80,\"bytes\":220,\"willClipInGmail\":false,\"headroomBytes\":102180,\"clipRisk\":\"safe\",\"content\":{\"images\":1,\"missingAlt\":1,\"textChars\":65,\"imagesPer100Chars\":1.5384615384615385,\"imageHeavy\":false},\"darkMode\":{\"colorScheme\":true,\"darkQuery\":true,\"pngLogoHazards\":1,\"pureColors\":true},\"template\":{\"balanced\":true,\"errors\":0,\"variables\":1,\"missingFallbacks\":0},\"unsubscribe\":true,\"fixes\":[{\"category\":\"accessibility\",\"fix\":\"Add alt attributes. Use empty alt for decorative images.\",\"penal...",
+      "durationMs": 3.34,
+      "assertionsPassed": 14,
+      "assertionsTotal": 14
+    },
+    {
+      "name": "audit_email_deliverability_warmup",
+      "title": "Lint DNS records and plan warmup",
+      "description": "Check supplied SPF, DKIM and DMARC TXT strings locally. Count direct lookups only. Model a 14 or 28 day ramp with strict spam and bounce limits.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "spf",
+          "type": "string",
+          "required": true,
+          "description": "SPF TXT value.",
+          "example": "v=spf1 include:sender.example mx -all"
+        },
+        {
+          "name": "dkim",
+          "type": "string",
+          "required": true,
+          "description": "DKIM public TXT value.",
+          "example": "v=DKIM1; k=ed25519; p=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+        },
+        {
+          "name": "dmarc",
+          "type": "string",
+          "required": true,
+          "description": "DMARC TXT value.",
+          "example": "v=DMARC1; p=quarantine; rua=mailto:reports@example.org"
+        },
+        {
+          "name": "days",
+          "type": "number",
+          "required": false,
+          "description": "",
+          "example": 14
+        },
+        {
+          "name": "startDaily",
+          "type": "integer",
+          "required": false,
+          "description": "",
+          "example": 100
+        },
+        {
+          "name": "targetDaily",
+          "type": "integer",
+          "required": true,
+          "description": "Final daily send volume.",
+          "example": 17000
+        },
+        {
+          "name": "spamRateBps",
+          "type": "integer",
+          "required": false,
+          "description": "",
+          "example": 29
+        },
+        {
+          "name": "bounceRateBps",
+          "type": "integer",
+          "required": false,
+          "description": "",
+          "example": 199
+        }
+      ],
+      "sampleInput": {
+        "spf": "v=spf1 include:sender.example mx -all",
+        "dkim": "v=DKIM1; k=ed25519; p=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+        "dmarc": "v=DMARC1; p=quarantine; rua=mailto:reports@example.org",
+        "days": 14,
+        "startDaily": 100,
+        "targetDaily": 17000,
+        "spamRateBps": 29,
+        "bounceRateBps": 199
+      },
+      "sampleOutput": {
+        "dns": {
+          "spf": {
+            "pass": true,
+            "directLookups": 2,
+            "exceedsLimit": false,
+            "all": "-all",
+            "issues": []
+          },
+          "dkim": {
+            "pass": true,
+            "keyType": "ed25519",
+            "keyBits": 256,
+            "lengthHint": "Use 256-bit Ed25519.",
+            "issues": []
+          },
+          "dmarc": {
+            "pass": true,
+            "policy": "quarantine",
+            "reporting": true,
+            "issues": []
+          }
+        },
+        "schedule": [
+          {
+            "day": 1,
+            "volume": 100
+          },
+          {
+            "day": 2,
+            "volume": 200
+          },
+          {
+            "day": 3,
+            "volume": 500
+          },
+          {
+            "day": 4,
+            "volume": 1000
+          },
+          {
+            "day": 5,
+            "volume": 1700
+          },
+          {
+            "day": 6,
+            "volume": 2600
+          },
+          {
+            "day": 7,
+            "volume": 3700
+          },
+          {
+            "day": 8,
+            "volume": 5000
+          },
+          {
+            "day": 9,
+            "volume": 6500
+          },
+          {
+            "day": 10,
+            "volume": 8200
+          },
+          {
+            "day": 11,
+            "volume": 10100
+          },
+          {
+            "day": 12,
+            "volume": 12200
+          },
+          {
+            "day": 13,
+            "volume": 14500
+          },
+          {
+            "day": 14,
+            "volume": 17000
+          }
+        ],
+        "guardrails": {
+          "spamBelowBps": 30,
+          "bounceBelowBps": 200,
+          "spamOk": true,
+          "bounceOk": true
+        },
+        "pauseRamp": false
+      },
+      "sampleTextPreview": "{\"dns\":{\"spf\":{\"pass\":true,\"directLookups\":2,\"exceedsLimit\":false,\"all\":\"-all\",\"issues\":[]},\"dkim\":{\"pass\":true,\"keyType\":\"ed25519\",\"keyBits\":256,\"lengthHint\":\"Use 256-bit Ed25519.\",\"issues\":[]},\"dmarc\":{\"pass\":true,\"policy\":\"quarantine\",\"reporting\":true,\"issues\":[]}},\"schedule\":[{\"day\":1,\"volume\":100},{\"day\":2,\"volume\":200},{\"day\":3,\"volume\":500},{\"day\":4,\"volume\":1000},{\"day\":5,\"volume\":1700},{\"day\":6,\"volume\":2600},{\"day\":7,\"volume\":3700},{\"day\":8,\"volume\":5000},{\"day\":9,\"volume\":6500},{\"d...",
+      "durationMs": 0.89,
+      "assertionsPassed": 14,
+      "assertionsTotal": 14
+    },
+    {
+      "name": "segment_rfm_churn_cohorts",
+      "title": "Segment anonymous RFM churn cohorts",
+      "description": "Compute tied quintiles, churn windows, revenue shares and Klaviyo triggers from anonymous order CSV. Returns aggregate counts only.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "csvText",
+          "type": "string",
+          "required": true,
+          "description": "CSV with customer_id, order_date, order_total and optional channel. Use opaque IDs.",
+          "example": "customer_id,order_date,order_total,channel\r\nA1,2026-01-01,120.01,\"email, cart\"\r\nA1,2026-01-02,79.99,email\r\nB2,2026-04-01,50.00,store"
+        },
+        {
+          "name": "asOfDate",
+          "type": "string",
+          "required": false,
+          "description": "YYYY-MM-DD, defaults to latest order date.",
+          "example": "2026-04-01"
+        },
+        {
+          "name": "atRiskDays",
+          "type": "integer",
+          "required": false,
+          "description": "",
+          "example": 60
+        },
+        {
+          "name": "inactiveDays",
+          "type": "integer",
+          "required": false,
+          "description": "",
+          "example": 90
+        },
+        {
+          "name": "lostDays",
+          "type": "integer",
+          "required": false,
+          "description": "",
+          "example": 180
+        }
+      ],
+      "sampleInput": {
+        "csvText": "customer_id,order_date,order_total,channel\r\nA1,2026-01-01,120.01,\"email, cart\"\r\nA1,2026-01-02,79.99,email\r\nB2,2026-04-01,50.00,store",
+        "asOfDate": "2026-04-01"
+      },
+      "sampleOutput": {
+        "asOfDate": "2026-04-01",
+        "churnWindows": {
+          "atRiskDays": 60,
+          "inactiveDays": 90,
+          "lostDays": 180
+        },
+        "customerCount": 2,
+        "orderCount": 3,
+        "revenueCents": 25000,
+        "segments": [
+          {
+            "name": "Champions",
+            "customerCount": 0,
+            "revenueCents": 0,
+            "revenueShareBps": 0,
+            "revenueSharePct": "0.00%",
+            "rfmCounts": {},
+            "flowTrigger": "Enter VIP early access after a repeat Placed Order."
+          },
+          {
+            "name": "Loyal",
+            "customerCount": 0,
+            "revenueCents": 0,
+            "revenueShareBps": 0,
+            "revenueSharePct": "0.00%",
+            "rfmCounts": {},
+            "flowTrigger": "Trigger replenishment from the last Fulfilled Order."
+          },
+          {
+            "name": "Potential Loyalists",
+            "customerCount": 1,
+            "revenueCents": 5000,
+            "revenueShareBps": 2000,
+            "revenueSharePct": "20.00%",
+            "rfmCounts": {
+              "422": 1
+            },
+            "flowTrigger": "Start second-order education after Placed Order."
+          },
+          {
+            "name": "At Risk",
+            "customerCount": 0,
+            "revenueCents": 0,
+            "revenueShareBps": 0,
+            "revenueSharePct": "0.00%",
+            "rfmCounts": {},
+            "flowTrigger": "Start a win-back reminder at the risk window. Exit on Placed Order."
+          },
+          {
+            "name": "Cant Lose Them",
+            "customerCount": 1,
+            "revenueCents": 20000,
+            "revenueShareBps": 8000,
+            "revenueSharePct": "80.00%",
+            "rfmCounts": {
+              "244": 1
+            },
+            "flowTrigger": "Trigger a VIP win-back with a personal check-in and exclude recent buyers."
+          },
+          {
+            "name": "Hibernating",
+            "customerCount": 0,
+            "revenueCents": 0,
+            "revenueShareBps": 0,
+            "revenueSharePct": "0.00%",
+            "rfmCounts": {},
+            "flowTrigger": "Send a preference refresh at the inactive window."
+          },
+          {
+            "name": "Lost",
+            "customerCount": 0,
+            "revenueCents": 0,
+            "revenueShareBps": 0,
+            "revenueSharePct": "0.00%",
+            "rfmCounts": {},
+            "flowTrigger": "Enter sunset review and suppress unengaged profiles."
+          }
+        ]
+      },
+      "sampleTextPreview": "{\"asOfDate\":\"2026-04-01\",\"churnWindows\":{\"atRiskDays\":60,\"inactiveDays\":90,\"lostDays\":180},\"customerCount\":2,\"orderCount\":3,\"revenueCents\":25000,\"segments\":[{\"name\":\"Champions\",\"customerCount\":0,\"revenueCents\":0,\"revenueShareBps\":0,\"revenueSharePct\":\"0.00%\",\"rfmCounts\":{},\"flowTrigger\":\"Enter VIP early access after a repeat Placed Order.\"},{\"name\":\"Loyal\",\"customerCount\":0,\"revenueCents\":0,\"revenueShareBps\":0,\"revenueSharePct\":\"0.00%\",\"rfmCounts\":{},\"flowTrigger\":\"Trigger replenishment from t...",
+      "durationMs": 1.36,
+      "assertionsPassed": 15,
+      "assertionsTotal": 15
+    },
+    {
+      "name": "model_lifecycle_flow_revenue",
+      "title": "Model incremental lifecycle flow profit",
+      "description": "Estimate monthly and annual contribution in integer cents. Rates in bps are sequential opens, clicks per open and conversions per click. Compare a 100 bps lift per stage.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "monthlySessions",
+          "type": "integer",
+          "required": false,
+          "description": "Needed for session-based triggers.",
+          "example": 10000
+        },
+        {
+          "name": "monthlyGmvCents",
+          "type": "integer",
+          "required": true,
+          "description": "Total store GMV denominator in integer cents.",
+          "example": 1000000
+        },
+        {
+          "name": "flows",
+          "type": "object[]",
+          "required": true,
+          "description": "Unique lifecycle flows with non-overlapping incremental orders."
+        }
+      ],
+      "sampleInput": {
+        "monthlySessions": 10000,
+        "monthlyGmvCents": 1000000,
+        "flows": [
+          {
+            "name": "abandoned_cart",
+            "triggerRateBps": 1000,
+            "openRateBps": 5000,
+            "clickRateBps": 2000,
+            "conversionRateBps": 1000,
+            "aovCents": 4999,
+            "grossMarginBps": 6000,
+            "discountBps": 1000,
+            "sendCostCents": 1
+          }
+        ]
+      },
+      "sampleOutput": {
+        "flows": [
+          {
+            "name": "abandoned_cart",
+            "monthlyTriggers": 1000,
+            "monthlyRevenueCents": 44991,
+            "annualRevenueCents": 539892,
+            "monthlyContributionProfitCents": 23995,
+            "annualContributionProfitCents": 287940,
+            "monthlySendCostCents": 1000,
+            "gmvShareBps": 450,
+            "gmvSharePct": "4.50%",
+            "roiBps": 239950
+          }
+        ],
+        "totals": {
+          "monthlyRevenueCents": 44991,
+          "annualRevenueCents": 539892,
+          "monthlyContributionProfitCents": 23995,
+          "annualContributionProfitCents": 287940,
+          "monthlySendCostCents": 1000,
+          "gmvShareBps": 450,
+          "gmvSharePct": "4.50%",
+          "roiBps": 239950
+        },
+        "highestRoiLever": {
+          "flow": "abandoned_cart",
+          "metric": "conversionRateBps",
+          "increaseBps": 100,
+          "monthlyProfitLiftCents": 2500,
+          "liftPerSendSpendBps": 25000
+        }
+      },
+      "sampleTextPreview": "{\"flows\":[{\"name\":\"abandoned_cart\",\"monthlyTriggers\":1000,\"monthlyRevenueCents\":44991,\"annualRevenueCents\":539892,\"monthlyContributionProfitCents\":23995,\"annualContributionProfitCents\":287940,\"monthlySendCostCents\":1000,\"gmvShareBps\":450,\"gmvSharePct\":\"4.50%\",\"roiBps\":239950}],\"totals\":{\"monthlyRevenueCents\":44991,\"annualRevenueCents\":539892,\"monthlyContributionProfitCents\":23995,\"annualContributionProfitCents\":287940,\"monthlySendCostCents\":1000,\"gmvShareBps\":450,\"gmvSharePct\":\"4.50%\",\"roiBps...",
+      "durationMs": 0.52,
+      "assertionsPassed": 11,
+      "assertionsTotal": 11
+    },
+    {
+      "name": "audit_email_compliance_policy",
+      "title": "Audit campaign compliance signals",
+      "description": "Check a conservative CAN-SPAM, GDPR, CASL and Google/Yahoo checklist including RFC 8058, consent and a two-day opt-out. Requires human review.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "headers",
+          "type": "object",
+          "required": true,
+          "description": "Unfolded From, Subject, List-Unsubscribe and List-Unsubscribe-Post fields."
+        },
+        {
+          "name": "footer",
+          "type": "string",
+          "required": true,
+          "description": "Visible footer copy including postal address and opt-out.",
+          "example": "Unsubscribe | 10 Main Street, Boston, MA 02111"
+        },
+        {
+          "name": "optOutDays",
+          "type": "integer",
+          "required": true,
+          "description": "Days to process opt-outs.",
+          "example": 2
+        },
+        {
+          "name": "fromAccurate",
+          "type": "boolean",
+          "required": true,
+          "description": "Sender confirms accurate identity.",
+          "example": true
+        },
+        {
+          "name": "subjectAccurate",
+          "type": "boolean",
+          "required": true,
+          "description": "Sender confirms non-deceptive subject.",
+          "example": true
+        },
+        {
+          "name": "euOptIn",
+          "type": "boolean",
+          "required": true,
+          "description": "Explicit EU consent recorded.",
+          "example": true
+        },
+        {
+          "name": "caOptIn",
+          "type": "boolean",
+          "required": true,
+          "description": "Explicit Canadian consent recorded.",
+          "example": false
+        }
+      ],
+      "sampleInput": {
+        "headers": {
+          "From": "Store <shop@example.org>",
+          "Subject": "The weekly edit",
+          "List-Unsubscribe": "<mailto:out@example.org>, <https://example.org/u/1>",
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+        },
+        "footer": "Unsubscribe | 10 Main Street, Boston, MA 02111",
+        "fromAccurate": true,
+        "subjectAccurate": true,
+        "optOutDays": 2,
+        "euOptIn": true,
+        "caOptIn": false
+      },
+      "sampleOutput": {
+        "complianceScore": 89,
+        "checks": {
+          "accurateFrom": true,
+          "accurateSubject": true,
+          "footerOptOut": true,
+          "postalAddress": true,
+          "oneClickUrl": true,
+          "oneClickPost": true,
+          "optOutWithinTwoDays": true,
+          "euOptIn": true,
+          "caOptIn": false
+        },
+        "jurisdictions": {
+          "canSpam": {
+            "pass": true,
+            "blockers": []
+          },
+          "gdpr": {
+            "pass": true,
+            "blockers": []
+          },
+          "casl": {
+            "pass": false,
+            "blockers": [
+              "caOptIn"
+            ]
+          },
+          "googleYahoo": {
+            "pass": true,
+            "blockers": []
+          }
+        },
+        "blockers": [
+          "caOptIn"
+        ]
+      },
+      "sampleTextPreview": "{\"complianceScore\":89,\"checks\":{\"accurateFrom\":true,\"accurateSubject\":true,\"footerOptOut\":true,\"postalAddress\":true,\"oneClickUrl\":true,\"oneClickPost\":true,\"optOutWithinTwoDays\":true,\"euOptIn\":true,\"caOptIn\":false},\"jurisdictions\":{\"canSpam\":{\"pass\":true,\"blockers\":[]},\"gdpr\":{\"pass\":true,\"blockers\":[]},\"casl\":{\"pass\":false,\"blockers\":[\"caOptIn\"]},\"googleYahoo\":{\"pass\":true,\"blockers\":[]}},\"blockers\":[\"caOptIn\"]}",
+      "durationMs": 0.73,
+      "assertionsPassed": 9,
+      "assertionsTotal": 9
+    },
+    {
+      "name": "lint_subject_preheader_mobile",
+      "title": "Check mobile subject and preheader budgets",
+      "description": "Grade visible character budgets across iOS Mail, Gmail Mobile and desktop. Flag hidden padding, spam phrases and missing personalization defaults.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "subject",
+          "type": "string",
+          "required": true,
+          "description": "Subject line including any personalization tags.",
+          "example": "ACT NOW {{ first_name }} your cart is waiting"
+        },
+        {
+          "name": "preheader",
+          "type": "string",
+          "required": false,
+          "description": "Preview copy before inbox truncation.",
+          "example": "FREE!!!​‌"
+        }
+      ],
+      "sampleInput": {
+        "subject": "ACT NOW {{ first_name }} your cart is waiting",
+        "preheader": "FREE!!!​‌"
+      },
+      "sampleOutput": {
+        "score": 50,
+        "subject": {
+          "chars": 45,
+          "clients": {
+            "iosMail": {
+              "min": 35,
+              "max": 41,
+              "safeRemaining": -10,
+              "overBy": 4,
+              "truncation": "likely"
+            },
+            "gmailMobile": {
+              "min": 38,
+              "max": 42,
+              "safeRemaining": -7,
+              "overBy": 3,
+              "truncation": "likely"
+            },
+            "desktop": {
+              "min": 60,
+              "max": 60,
+              "safeRemaining": 15,
+              "overBy": 0,
+              "truncation": "unlikely"
+            }
+          },
+          "invisibleCount": 0,
+          "spamTriggers": [
+            "ACT NOW"
+          ],
+          "template": {
+            "balanced": true,
+            "errors": 0,
+            "variables": 1,
+            "missingFallbacks": 1
+          }
+        },
+        "preheader": {
+          "chars": 7,
+          "clients": {
+            "iosMail": {
+              "min": 35,
+              "max": 41,
+              "safeRemaining": 28,
+              "overBy": 0,
+              "truncation": "unlikely"
+            },
+            "gmailMobile": {
+              "min": 38,
+              "max": 42,
+              "safeRemaining": 31,
+              "overBy": 0,
+              "truncation": "unlikely"
+            },
+            "desktop": {
+              "min": 60,
+              "max": 60,
+              "safeRemaining": 53,
+              "overBy": 0,
+              "truncation": "unlikely"
+            }
+          },
+          "invisibleCount": 2,
+          "spamTriggers": [
+            "FREE!!!"
+          ],
+          "template": {
+            "balanced": true,
+            "errors": 0,
+            "variables": 0,
+            "missingFallbacks": 0
+          }
+        },
+        "previewClean": false
+      },
+      "sampleTextPreview": "{\"score\":50,\"subject\":{\"chars\":45,\"clients\":{\"iosMail\":{\"min\":35,\"max\":41,\"safeRemaining\":-10,\"overBy\":4,\"truncation\":\"likely\"},\"gmailMobile\":{\"min\":38,\"max\":42,\"safeRemaining\":-7,\"overBy\":3,\"truncation\":\"likely\"},\"desktop\":{\"min\":60,\"max\":60,\"safeRemaining\":15,\"overBy\":0,\"truncation\":\"unlikely\"}},\"invisibleCount\":0,\"spamTriggers\":[\"ACT NOW\"],\"template\":{\"balanced\":true,\"errors\":0,\"variables\":1,\"missingFallbacks\":1}},\"preheader\":{\"chars\":7,\"clients\":{\"iosMail\":{\"min\":35,\"max\":41,\"safeRemainin...",
+      "durationMs": 0.53,
+      "assertionsPassed": 10,
+      "assertionsTotal": 10
+    }
+  ],
+  "assertionsPassed": 73,
+  "assertionsTotal": 73,
+  "summaryMetrics": [
+    {
+      "label": "Verified tools",
+      "value": 6,
+      "tone": "positive"
+    },
+    {
+      "label": "Real stdio calls",
+      "value": "9/9 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Assertions",
+      "value": "73/73 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Mode",
+      "value": "Offline stdio · Read-only",
+      "tone": "neutral"
+    }
+  ]
+}
